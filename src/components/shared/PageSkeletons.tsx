@@ -1,4 +1,4 @@
-import { Skeleton } from '../ui/skeleton';
+import { Skeleton } from "../ui/skeleton";
 
 export function BookingPageSkeleton() {
   return (
@@ -12,7 +12,10 @@ export function BookingPageSkeleton() {
 
       <section className="grid gap-6 md:grid-cols-3">
         {[0, 1, 2].map((item) => (
-          <div key={item} className="h-25.5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <div
+            key={item}
+            className="h-25.5 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+          >
             <Skeleton className="h-4 w-32" />
             <Skeleton className="mt-4 h-8 w-16" />
           </div>
@@ -51,7 +54,10 @@ export function AdminDashboardSkeleton() {
 
       <section className="grid gap-6 md:grid-cols-3">
         {[0, 1, 2].map((item) => (
-          <div key={item} className="h-[102px] rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <div
+            key={item}
+            className="h-[102px] rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900"
+          >
             <Skeleton className="h-4 w-32" />
             <Skeleton className="mt-4 h-8 w-16" />
           </div>
@@ -62,10 +68,14 @@ export function AdminDashboardSkeleton() {
         <Skeleton className="h-7 w-40" />
         <div className="mt-5 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
           <div className="grid grid-cols-3 gap-4">
-            {[0, 1, 2].map((item) => <Skeleton key={item} className="h-10 w-full" />)}
+            {[0, 1, 2].map((item) => (
+              <Skeleton key={item} className="h-10 w-full" />
+            ))}
           </div>
           <div className="mt-4 space-y-3">
-            {[0, 1, 2].map((item) => <Skeleton key={item} className="h-9 w-full" />)}
+            {[0, 1, 2].map((item) => (
+              <Skeleton key={item} className="h-9 w-full" />
+            ))}
           </div>
         </div>
       </section>
