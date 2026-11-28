@@ -39,3 +39,48 @@ export async function getAdminStats(): Promise<BookingStats> {
     waitingPlayers: Number(stats?.waiting_players ?? 0),
   };
 }
+
+export type RegistrationScheduleRow = {
+  match_date: string;
+  opens_at: string;
+  closes_at: string;
+  is_registration_open: boolean;
+  booking_status: string;
+};
+
+export async function getRegistrationSchedule(): Promise<RegistrationScheduleRow | null> {
+  const { data, error } = await supabase.rpc('get_registration_schedule');
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const schedule = Array.isArray(data) ? data[0] : data;
+  return (schedule as RegistrationScheduleRow | null) ?? null;
+}
+
+export async function setRegistrationSchedule(
+  matchDate: string,
+  opensAt: string,
+  closesAt: string,
+): Promise<void> {
+  const { error } = await supabase.rpc('set_registration_schedule', {
+    p_match_date: matchDate,
+    p_opens_at: opensAt,
+    p_closes_at: closesAt,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+export async function setRegistrationStatus(isOpen: boolean): Promise<void> {
+  const { error } = await supabase.rpc('set_registration_status', {
+    p_is_open: isOpen,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}

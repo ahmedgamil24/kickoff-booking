@@ -11,3 +11,11 @@ export type BookingStats = {
   confirmedPlayers: number;
   waitingPlayers: number;
 };
+
+export type RegistrationSchedule = {
+  matchDate: string;
+  opensAt: string;
+  closesAt: string;
+  isRegistrationOpen: boolean;
+  bookingStatus: string;
+};
