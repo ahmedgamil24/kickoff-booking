@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react';
+import { LockKeyhole, Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../ui/button';
@@ -75,6 +75,16 @@ export function AppHeader() {
         </div>
 
         <div className="flex items-center gap-2">
+          <a
+            href="/admin"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+            aria-label={t('header.admin')}
+            title={t('header.admin')}
+          >
+            <LockKeyhole className="h-4 w-4" />
+            <span className="hidden sm:inline">{t('header.admin')}</span>
+          </a>
+
           <Button
             className="cursor-pointer"
             variant="outline"
