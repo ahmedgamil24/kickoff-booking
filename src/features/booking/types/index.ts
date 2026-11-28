@@ -1,5 +1,10 @@
-export type BookingStatus = 'scheduled' | 'open' | 'closed' | 'completed' | 'cancelled';
-export type RegistrationStatus = 'confirmed' | 'waitlisted' | 'cancelled';
+export type BookingStatus =
+  | "scheduled"
+  | "open"
+  | "closed"
+  | "completed"
+  | "cancelled";
+export type RegistrationStatus = "confirmed" | "waitlisted" | "cancelled";
 
 export type BookingSummary = {
   id: string;

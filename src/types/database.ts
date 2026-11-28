@@ -1,11 +1,14 @@
 export type DatabaseBookingStatus =
-  | 'scheduled'
-  | 'open'
-  | 'closed'
-  | 'completed'
-  | 'cancelled';
+  | "scheduled"
+  | "open"
+  | "closed"
+  | "completed"
+  | "cancelled";
 
-export type DatabaseRegistrationStatus = 'confirmed' | 'waitlisted' | 'cancelled';
+export type DatabaseRegistrationStatus =
+  | "confirmed"
+  | "waitlisted"
+  | "cancelled";
 
 export type BookingRow = {
   id: string;

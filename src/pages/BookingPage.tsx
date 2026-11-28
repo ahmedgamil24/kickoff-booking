@@ -1,18 +1,25 @@
-import type { FormEvent } from 'react';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { BookingPageSkeleton } from '../components/shared/PageSkeletons';
-import { useBookingFlow } from '../features/booking/hooks/useBookingFlow';
-import { getPublicBookingDetails, registerPlayer } from '../features/booking/services/bookingService';
-import { MAX_CONFIRMED_PLAYERS, getAvailableSpots } from '../features/booking/utils/bookingRules';
-import type { BookingSummary } from '../features/booking/types';
-import { getLocalizedToastError } from '../utils/toastMessages';
-import { normalizePhoneNumber } from '../utils/validation';
+import type { FormEvent } from "react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { BookingPageSkeleton } from "../components/shared/PageSkeletons";
+import { useBookingFlow } from "../features/booking/hooks/useBookingFlow";
+import {
+  getPublicBookingDetails,
+  registerPlayer,
+} from "../features/booking/services/bookingService";
+import {
+  MAX_CONFIRMED_PLAYERS,
+  getAvailableSpots,
+} from "../features/booking/utils/bookingRules";
+import type { BookingSummary } from "../features/booking/types";
+import { getLocalizedToastError } from "../utils/toastMessages";
+import { normalizePhoneNumber } from "../utils/validation";
 
 export function BookingPage() {
   const { t } = useTranslation();
-  const { state, errors, setFullName, setPhone, setSubmitted } = useBookingFlow();
+  const { state, errors, setFullName, setPhone, setSubmitted } =
+    useBookingFlow();
   const [booking, setBooking] = useState<BookingSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -32,7 +39,7 @@ export function BookingPage() {
         }
       } catch (err) {
         if (isActive) {
-          toast.error(getLocalizedToastError(err, 'toasts.loadBookingFailed'));
+          toast.error(getLocalizedToastError(err, "toasts.loadBookingFailed"));
         }
       } finally {
         if (isActive) {
@@ -59,7 +66,7 @@ export function BookingPage() {
     event.preventDefault();
 
     if (!booking?.isOpen) {
-      toast.error(t('booking.registrationClosed'));
+      toast.error(t("booking.registrationClosed"));
       return;
     }
 
@@ -67,7 +74,13 @@ export function BookingPage() {
     setPhoneTouched(true);
 
     if (!state.isFormValid) {
-      toast.error(t(errors.fullName ? 'validation.fullNameInvalid' : 'validation.phoneInvalid'));
+      toast.error(
+        t(
+          errors.fullName
+            ? "validation.fullNameInvalid"
+            : "validation.phoneInvalid",
+        ),
+      );
       return;
     }
 
@@ -81,15 +94,15 @@ export function BookingPage() {
 
       setSubmitted(true);
       toast.success(
-        result.status === 'confirmed'
-          ? t('booking.successConfirmed')
-          : t('booking.successWaiting'),
+        result.status === "confirmed"
+          ? t("booking.successConfirmed")
+          : t("booking.successWaiting"),
       );
 
       const refreshed = await getPublicBookingDetails();
       setBooking(refreshed);
     } catch (err) {
-      toast.error(getLocalizedToastError(err, 'toasts.registrationFailed'));
+      toast.error(getLocalizedToastError(err, "toasts.registrationFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -102,28 +115,46 @@ export function BookingPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 p-6 text-slate-900 dark:text-slate-50">
       <header className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 shadow-lg shadow-emerald-200/60 dark:border-emerald-700/40 dark:bg-emerald-950/70 dark:shadow-emerald-950/40">
-        <p className="text-sm uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-300">{t('header.brand')}</p>
-        <h1 className="mt-3 text-3xl font-bold text-slate-900 dark:text-white">{t('booking.headerTitle')}</h1>
-        <p className="mt-3 max-w-2xl text-sm text-slate-600 dark:text-emerald-100/85">{t('booking.headerSubtitle')}</p>
+        <p className="text-sm uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-300">
+          {t("header.brand")}
+        </p>
+        <h1 className="mt-3 text-3xl font-bold text-slate-900 dark:text-white">
+          {t("booking.headerTitle")}
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm text-slate-600 dark:text-emerald-100/85">
+          {t("booking.headerSubtitle")}
+        </p>
         <p className="mt-4 w-fit rounded-full bg-white/70 px-3 py-1 text-sm font-medium text-slate-700 dark:bg-slate-950/50 dark:text-slate-200">
-          {booking?.isOpen ? t('booking.registrationOpen') : t('booking.registrationClosed')}
+          {booking?.isOpen
+            ? t("booking.registrationOpen")
+            : t("booking.registrationClosed")}
         </p>
       </header>
 
       <section className="grid gap-6 md:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('booking.confirmed')}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {t("booking.confirmed")}
+          </p>
           <p className="mt-2 text-3xl font-bold text-emerald-600 dark:text-emerald-300">
             {confirmedPlayers} / {booking?.maxPlayers ?? MAX_CONFIRMED_PLAYERS}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('booking.availableSpots')}</p>
-          <p className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">{availableSpots}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {t("booking.availableSpots")}
+          </p>
+          <p className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">
+            {availableSpots}
+          </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-slate-500 dark:text-slate-400">{t('booking.waitingList')}</p>
-          <p className="mt-2 text-3xl font-bold text-amber-600 dark:text-amber-300">{waitingPlayers}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {t("booking.waitingList")}
+          </p>
+          <p className="mt-2 text-3xl font-bold text-amber-600 dark:text-amber-300">
+            {waitingPlayers}
+          </p>
         </div>
       </section>
 
@@ -132,12 +163,17 @@ export function BookingPage() {
           onSubmit={handleSubmit}
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/70 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/30"
         >
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{t('booking.registerTitle')}</h2>
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+            {t("booking.registerTitle")}
+          </h2>
 
           <div className="mt-5 space-y-4">
             <div>
-              <label htmlFor="fullName" className="mb-2 block text-sm text-slate-600 dark:text-slate-300">
-                {t('booking.fullName')}
+              <label
+                htmlFor="fullName"
+                className="mb-2 block text-sm text-slate-600 dark:text-slate-300"
+              >
+                {t("booking.fullName")}
               </label>
               <input
                 id="fullName"
@@ -149,16 +185,19 @@ export function BookingPage() {
                 maxLength={100}
                 aria-invalid={fullNameTouched && Boolean(errors.fullName)}
                 className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 aria-invalid:border-red-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
-                placeholder={t('booking.fullNamePlaceholder')}
+                placeholder={t("booking.fullNamePlaceholder")}
               />
               <p className="mt-1 min-h-5 text-xs text-red-600 dark:text-red-400">
-                {fullNameTouched && errors.fullName ? t(errors.fullName) : ''}
+                {fullNameTouched && errors.fullName ? t(errors.fullName) : ""}
               </p>
             </div>
 
             <div>
-              <label htmlFor="phone" className="mb-2 block text-sm text-slate-600 dark:text-slate-300">
-                {t('booking.phoneNumber')}
+              <label
+                htmlFor="phone"
+                className="mb-2 block text-sm text-slate-600 dark:text-slate-300"
+              >
+                {t("booking.phoneNumber")}
               </label>
               <input
                 id="phone"
@@ -171,10 +210,10 @@ export function BookingPage() {
                 maxLength={18}
                 aria-invalid={phoneTouched && Boolean(errors.phone)}
                 className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 aria-invalid:border-red-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
-                placeholder={t('booking.phonePlaceholder')}
+                placeholder={t("booking.phonePlaceholder")}
               />
               <p className="mt-1 min-h-5 text-xs text-red-600 dark:text-red-400">
-                {phoneTouched && errors.phone ? t(errors.phone) : ''}
+                {phoneTouched && errors.phone ? t(errors.phone) : ""}
               </p>
             </div>
           </div>
@@ -184,19 +223,39 @@ export function BookingPage() {
             disabled={!booking?.isOpen || !state.isFormValid || submitting}
             className="mt-6 cursor-pointer w-full rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
           >
-            {t('booking.registerNow')}
+            {t("booking.registerNow")}
           </button>
         </form>
 
         <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t('booking.overviewTitle')}</h3>
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+            {t("booking.overviewTitle")}
+          </h3>
 
           <ul className="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-300">
-            <li>• {t('booking.matchDateLabel')}: {booking?.matchDate || '—'}</li>
-            <li>• {t('booking.openWindow')}: {booking?.opensAt ? new Date(booking.opensAt).toLocaleString() : '—'}</li>
-            <li>• {t('booking.closeWindow')}: {booking?.closesAt ? new Date(booking.closesAt).toLocaleString() : '—'}</li>
-            <li>• {t('booking.capacity')}: {booking?.maxPlayers ?? MAX_CONFIRMED_PLAYERS} {t('booking.capacityValue')}</li>
-            <li>• {t('booking.safety')}: {t('booking.safetyValue')}</li>
+            <li>
+              • {t("booking.matchDateLabel")}: {booking?.matchDate || "—"}
+            </li>
+            <li>
+              • {t("booking.openWindow")}:{" "}
+              {booking?.opensAt
+                ? new Date(booking.opensAt).toLocaleString()
+                : "—"}
+            </li>
+            <li>
+              • {t("booking.closeWindow")}:{" "}
+              {booking?.closesAt
+                ? new Date(booking.closesAt).toLocaleString()
+                : "—"}
+            </li>
+            <li>
+              • {t("booking.capacity")}:{" "}
+              {booking?.maxPlayers ?? MAX_CONFIRMED_PLAYERS}{" "}
+              {t("booking.capacityValue")}
+            </li>
+            <li>
+              • {t("booking.safety")}: {t("booking.safetyValue")}
+            </li>
           </ul>
         </aside>
       </section>

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { validatePublicRegistration } from '../../../utils/validation';
+import { useMemo, useState } from "react";
+import { validatePublicRegistration } from "../../../utils/validation";
 
 export type BookingFlowState = {
   fullName: string;
@@ -9,8 +9,8 @@ export type BookingFlowState = {
 };
 
 export function useBookingFlow() {
-  const [fullName, setFullName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const errors = useMemo(
