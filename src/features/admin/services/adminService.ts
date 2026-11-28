@@ -1,5 +1,5 @@
-import { supabase } from '../../../lib/supabase';
-import type { AdminBooking, BookingStats } from '../types';
+import { supabase } from "../../../lib/supabase";
+import type { AdminBooking, BookingStats } from "../types";
 
 type AdminBookingRow = {
   id: string;
@@ -9,13 +9,13 @@ type AdminBookingRow = {
 };
 
 export async function getAdminBookings(): Promise<AdminBooking[]> {
-  const { data, error } = await supabase.rpc('get_admin_bookings');
+  const { data, error } = await supabase.rpc("get_admin_bookings");
 
   if (error) {
     throw new Error(error.message);
   }
 
-  return (data as AdminBookingRow[] | null ?? []).map((row) => ({
+  return ((data as AdminBookingRow[] | null) ?? []).map((row) => ({
     id: row.id,
     matchDate: row.match_date,
     status: row.status,
@@ -24,7 +24,7 @@ export async function getAdminBookings(): Promise<AdminBooking[]> {
 }
 
 export async function getAdminStats(): Promise<BookingStats> {
-  const { data, error } = await supabase.rpc('get_admin_dashboard_stats');
+  const { data, error } = await supabase.rpc("get_admin_dashboard_stats");
 
   if (error) {
     throw new Error(error.message);
@@ -49,7 +49,7 @@ export type RegistrationScheduleRow = {
 };
 
 export async function getRegistrationSchedule(): Promise<RegistrationScheduleRow | null> {
-  const { data, error } = await supabase.rpc('get_registration_schedule');
+  const { data, error } = await supabase.rpc("get_registration_schedule");
 
   if (error) {
     throw new Error(error.message);
@@ -64,7 +64,7 @@ export async function setRegistrationSchedule(
   opensAt: string,
   closesAt: string,
 ): Promise<void> {
-  const { error } = await supabase.rpc('set_registration_schedule', {
+  const { error } = await supabase.rpc("set_registration_schedule", {
     p_match_date: matchDate,
     p_opens_at: opensAt,
     p_closes_at: closesAt,
@@ -76,7 +76,7 @@ export async function setRegistrationSchedule(
 }
 
 export async function setRegistrationStatus(isOpen: boolean): Promise<void> {
-  const { error } = await supabase.rpc('set_registration_status', {
+  const { error } = await supabase.rpc("set_registration_status", {
     p_is_open: isOpen,
   });
 
