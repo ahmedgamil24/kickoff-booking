@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { validatePublicRegistration } from '../../../utils/validation';
 
 export type BookingFlowState = {
   fullName: string;
@@ -12,9 +13,14 @@ export function useBookingFlow() {
   const [phone, setPhone] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const isFormValid = useMemo(
-    () => fullName.trim().length >= 2 && phone.trim().length >= 7,
+  const errors = useMemo(
+    () => validatePublicRegistration(fullName, phone),
     [fullName, phone],
+  );
+
+  const isFormValid = useMemo(
+    () => !errors.fullName && !errors.phone,
+    [errors.fullName, errors.phone],
   );
 
   const state: BookingFlowState = {
@@ -26,6 +32,7 @@ export function useBookingFlow() {
 
   return {
     state,
+    errors,
     setFullName,
     setPhone,
     setSubmitted,
