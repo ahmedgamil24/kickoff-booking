@@ -16,12 +16,15 @@ export type RegistrationResult = {
 
 const defaultSummary: BookingSummary = {
   id: 'booking-draft',
-  matchDate: '2026-10-30',
+  matchDate: '',
   maxPlayers: MAX_CONFIRMED_PLAYERS,
   status: 'scheduled',
   confirmedCount: 0,
   waitingCount: 0,
   isOpen: false,
+  opensAt: null,
+  closesAt: null,
+  isRegistrationOpen: false,
 };
 
 function toBookingSummary(row: Partial<PublicBookingResult> | BookingRow | null | undefined): BookingSummary {
@@ -36,7 +39,10 @@ function toBookingSummary(row: Partial<PublicBookingResult> | BookingRow | null 
     status,
     confirmedCount: normalizedRow?.confirmed_count ?? defaultSummary.confirmedCount,
     waitingCount: normalizedRow?.waiting_count ?? defaultSummary.waitingCount,
-    isOpen: status === 'open',
+    isOpen: status === 'open' && normalizedRow?.is_registration_open === true,
+    opensAt: normalizedRow?.opens_at ?? null,
+    closesAt: normalizedRow?.closes_at ?? null,
+    isRegistrationOpen: normalizedRow?.is_registration_open === true,
   };
 }
 

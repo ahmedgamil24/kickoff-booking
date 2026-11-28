@@ -24,4 +24,7 @@ export type PublicBookingResult = {
   status: DatabaseBookingStatus;
   confirmed_count?: number;
   waiting_count?: number;
+  opens_at?: string | null;
+  closes_at?: string | null;
+  is_registration_open?: boolean;
 };

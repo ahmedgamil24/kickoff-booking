@@ -9,6 +9,9 @@ export type BookingSummary = {
   confirmedCount: number;
   waitingCount: number;
   isOpen: boolean;
+  opensAt: string | null;
+  closesAt: string | null;
+  isRegistrationOpen: boolean;
 };
 
 export type BookingRegistration = {

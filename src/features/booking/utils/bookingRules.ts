@@ -37,6 +37,9 @@ export function createBookingSummary(overrides: Partial<BookingSummary> = {}): B
     confirmedCount: 0,
     waitingCount: 0,
     isOpen: false,
+    opensAt: null,
+    closesAt: null,
+    isRegistrationOpen: false,
     ...overrides,
   };
 }

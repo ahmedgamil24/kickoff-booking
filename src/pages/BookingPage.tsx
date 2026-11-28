@@ -1,21 +1,23 @@
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ErrorBanner } from '../components/shared/ErrorBanner';
-import { LoadingState } from '../components/shared/LoadingState';
+import { toast } from 'sonner';
+import { BookingPageSkeleton } from '../components/shared/PageSkeletons';
 import { useBookingFlow } from '../features/booking/hooks/useBookingFlow';
 import { getPublicBookingDetails, registerPlayer } from '../features/booking/services/bookingService';
 import { MAX_CONFIRMED_PLAYERS, getAvailableSpots } from '../features/booking/utils/bookingRules';
 import type { BookingSummary } from '../features/booking/types';
+import { getLocalizedToastError } from '../utils/toastMessages';
+import { normalizePhoneNumber } from '../utils/validation';
 
 export function BookingPage() {
   const { t } = useTranslation();
-  const { state, setFullName, setPhone, setSubmitted } = useBookingFlow();
+  const { state, errors, setFullName, setPhone, setSubmitted } = useBookingFlow();
   const [booking, setBooking] = useState<BookingSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [fullNameTouched, setFullNameTouched] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
 
   useEffect(() => {
     let isActive = true;
@@ -23,7 +25,6 @@ export function BookingPage() {
     async function loadBooking() {
       try {
         setLoading(true);
-        setError(null);
         const summary = await getPublicBookingDetails();
 
         if (isActive) {
@@ -31,7 +32,7 @@ export function BookingPage() {
         }
       } catch (err) {
         if (isActive) {
-          setError(err instanceof Error ? err.message : 'Unable to load booking data.');
+          toast.error(getLocalizedToastError(err, 'toasts.loadBookingFailed'));
         }
       } finally {
         if (isActive) {
@@ -57,22 +58,29 @@ export function BookingPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (!booking?.isOpen) {
+      toast.error(t('booking.registrationClosed'));
+      return;
+    }
+
+    setFullNameTouched(true);
+    setPhoneTouched(true);
+
     if (!state.isFormValid) {
+      toast.error(t(errors.fullName ? 'validation.fullNameInvalid' : 'validation.phoneInvalid'));
       return;
     }
 
     setSubmitting(true);
-    setError(null);
-    setSuccessMessage(null);
 
     try {
       const result = await registerPlayer({
         fullName: state.fullName.trim(),
-        phone: state.phone.trim(),
+        phone: normalizePhoneNumber(state.phone),
       });
 
       setSubmitted(true);
-      setSuccessMessage(
+      toast.success(
         result.status === 'confirmed'
           ? t('booking.successConfirmed')
           : t('booking.successWaiting'),
@@ -81,11 +89,15 @@ export function BookingPage() {
       const refreshed = await getPublicBookingDetails();
       setBooking(refreshed);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to complete registration.');
+      toast.error(getLocalizedToastError(err, 'toasts.registrationFailed'));
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (loading) {
+    return <BookingPageSkeleton />;
+  }
 
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col gap-6 p-6 text-slate-900 dark:text-slate-50">
@@ -93,13 +105,10 @@ export function BookingPage() {
         <p className="text-sm uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-300">{t('header.brand')}</p>
         <h1 className="mt-3 text-3xl font-bold text-slate-900 dark:text-white">{t('booking.headerTitle')}</h1>
         <p className="mt-3 max-w-2xl text-sm text-slate-600 dark:text-emerald-100/85">{t('booking.headerSubtitle')}</p>
+        <p className="mt-4 w-fit rounded-full bg-white/70 px-3 py-1 text-sm font-medium text-slate-700 dark:bg-slate-950/50 dark:text-slate-200">
+          {booking?.isOpen ? t('booking.registrationOpen') : t('booking.registrationClosed')}
+        </p>
       </header>
-
-      {loading ? (
-        <LoadingState message={t('booking.loading')} />
-      ) : null}
-
-      {error ? <ErrorBanner message={error} /> : null}
 
       <section className="grid gap-6 md:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
@@ -134,9 +143,17 @@ export function BookingPage() {
                 id="fullName"
                 value={state.fullName}
                 onChange={(event) => setFullName(event.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
+                onBlur={() => setFullNameTouched(true)}
+                required
+                minLength={2}
+                maxLength={100}
+                aria-invalid={fullNameTouched && Boolean(errors.fullName)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 aria-invalid:border-red-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
                 placeholder={t('booking.fullNamePlaceholder')}
               />
+              <p className="mt-1 min-h-5 text-xs text-red-600 dark:text-red-400">
+                {fullNameTouched && errors.fullName ? t(errors.fullName) : ''}
+              </p>
             </div>
 
             <div>
@@ -147,36 +164,37 @@ export function BookingPage() {
                 id="phone"
                 value={state.phone}
                 onChange={(event) => setPhone(event.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
+                onBlur={() => setPhoneTouched(true)}
+                required
+                inputMode="tel"
+                minLength={7}
+                maxLength={18}
+                aria-invalid={phoneTouched && Boolean(errors.phone)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 aria-invalid:border-red-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
                 placeholder={t('booking.phonePlaceholder')}
               />
+              <p className="mt-1 min-h-5 text-xs text-red-600 dark:text-red-400">
+                {phoneTouched && errors.phone ? t(errors.phone) : ''}
+              </p>
             </div>
           </div>
 
           <button
             type="submit"
-            disabled={!state.isFormValid || loading || submitting}
-            className="mt-6 w-full rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
+            disabled={!booking?.isOpen || !state.isFormValid || submitting}
+            className="mt-6 cursor-pointer w-full rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
           >
-            {submitting ? t('booking.registering') : t('booking.registerNow')}
+            {t('booking.registerNow')}
           </button>
-
-          {error ? <ErrorBanner message={error} /> : null}
-
-          {successMessage ? (
-            <p className="mt-4 rounded-xl border border-emerald-700/50 bg-emerald-950/60 p-3 text-sm text-emerald-200">
-              {successMessage}
-            </p>
-          ) : null}
         </form>
 
         <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{t('booking.overviewTitle')}</h3>
 
           <ul className="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-300">
-            <li>• {t('booking.matchDay')}: {t('booking.matchDayValue')}</li>
-            <li>• {t('booking.openWindow')}: {t('booking.openWindowValue')}</li>
-            <li>• {t('booking.closeWindow')}: {t('booking.closeWindowValue')}</li>
+            <li>• {t('booking.matchDateLabel')}: {booking?.matchDate || '—'}</li>
+            <li>• {t('booking.openWindow')}: {booking?.opensAt ? new Date(booking.opensAt).toLocaleString() : '—'}</li>
+            <li>• {t('booking.closeWindow')}: {booking?.closesAt ? new Date(booking.closesAt).toLocaleString() : '—'}</li>
             <li>• {t('booking.capacity')}: {booking?.maxPlayers ?? MAX_CONFIRMED_PLAYERS} {t('booking.capacityValue')}</li>
             <li>• {t('booking.safety')}: {t('booking.safetyValue')}</li>
           </ul>
