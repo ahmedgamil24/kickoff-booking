@@ -1,4 +1,5 @@
 # Kickoff – Football Booking Management System
+
 ## Project Specification & Implementation Instructions
 
 Act as a Senior Full-Stack Software Engineer and Software Architect. Your responsibility is to help me design and implement a production-ready football booking management web application called **Kickoff**.
@@ -16,6 +17,7 @@ Kickoff is a football match booking management system designed to solve a recurr
 We organize a football match with exactly 12 players (two teams, 6 players per team). Match dates and registration windows are configurable from the protected admin dashboard.
 
 Currently, managing attendance manually through WhatsApp is inconvenient:
+
 - Sometimes more than 12 people want to participate.
 - Sometimes fewer than 12 players confirm.
 - People cancel at the last minute.
@@ -43,6 +45,7 @@ The system operates on a recurring weekly schedule.
 - Timezone: Africa/Cairo.
 
 Important:
+
 - All scheduling and date calculations must respect the Africa/Cairo timezone.
 - Do not assume the server timezone is Cairo.
 - Handle daylight saving time changes correctly.
@@ -73,6 +76,7 @@ The active schedule is stored in `public.registration_schedule` as a single-row 
 Players can access the public booking page without creating an account.
 
 Registration requires:
+
 - Full name.
 - Phone number.
 
@@ -101,6 +105,7 @@ The system must never allow more than 12 confirmed players, even when multiple u
 Players must be able to cancel their reservations at any time.
 
 When a confirmed player cancels:
+
 1. Mark their registration as cancelled.
 2. Automatically promote the first player in the waiting list.
 3. Update the waiting list positions.
@@ -113,6 +118,7 @@ Cancellation and waiting-list promotion must be performed atomically.
 Since players do not have accounts or OTP verification in the MVP, implement a secure cancellation mechanism.
 
 Recommended approach:
+
 - Generate a cryptographically secure random cancellation token on the server.
 - Store only its hash in the database.
 - Return the raw token only once to the registering client.
@@ -126,6 +132,7 @@ The player should be able to retrieve their cancellation link or token after suc
 Registration is allowed only between the configured opening and closing times.
 
 After the closing time:
+
 - New registrations must be rejected.
 - Existing confirmed and waitlisted registrations remain visible.
 - Players can no longer cancel through the normal public flow.
@@ -138,6 +145,7 @@ The backend must enforce opening and closing times. Do not rely only on frontend
 Anyone with the website link can access the booking page.
 
 Public users can see:
+
 - Match date.
 - Booking status.
 - Number of confirmed players.
@@ -184,6 +192,7 @@ Admin actions must be validated and authorized on the server/database side.
 Use the following stack:
 
 ## Frontend
+
 - React
 - TypeScript
 - Vite
@@ -193,6 +202,7 @@ Use the following stack:
 - React Router for routing
 
 ## Backend and Database
+
 - Supabase
 - PostgreSQL
 - Supabase Auth (admin authentication)
@@ -202,6 +212,7 @@ Use the following stack:
 - Supabase Cron for recurring scheduled operations
 
 ## Deployment
+
 - Vercel for frontend hosting.
 - Supabase hosted project for backend and database.
 
@@ -222,6 +233,7 @@ The initial core entities should include:
 Stores player information.
 
 Suggested columns:
+
 - id: UUID, primary key.
 - full_name: TEXT, not null.
 - phone: TEXT, unique, not null.
@@ -232,6 +244,7 @@ Suggested columns:
 Represents a configured match. The match date is selectable by admins and is not restricted to Friday.
 
 Suggested columns:
+
 - id: UUID, primary key.
 - match_date: DATE, unique, not null.
 - max_players: INTEGER, default 12.
@@ -241,6 +254,7 @@ Suggested columns:
 - created_at: TIMESTAMPTZ.
 
 Possible booking statuses:
+
 - scheduled
 - open
 - closed
@@ -252,6 +266,7 @@ Possible booking statuses:
 Connects players with bookings.
 
 Suggested columns:
+
 - id: UUID, primary key.
 - booking_id: UUID, foreign key.
 - player_id: UUID, foreign key.
@@ -261,11 +276,13 @@ Suggested columns:
 - cancelled_at: TIMESTAMPTZ, nullable.
 
 Possible registration statuses:
+
 - confirmed
 - waitlisted
 - cancelled
 
 Constraints:
+
 - A player cannot have multiple active registrations for the same booking.
 - Add appropriate indexes for booking lookups and FIFO waiting-list operations.
 - Prevent duplicate weekly bookings.
@@ -295,6 +312,7 @@ Implement secure PostgreSQL functions for operations such as:
 Two or more users may attempt to register at exactly the same time.
 
 The system must guarantee:
+
 - Maximum 12 confirmed players.
 - No duplicate active registrations.
 - Correct FIFO waiting-list ordering.
@@ -311,6 +329,7 @@ Do not rely on frontend state or client-side player counts for enforcing capacit
 Implement RLS policies carefully.
 
 Important security requirements:
+
 - Public users can read only approved public booking information.
 - Phone numbers must remain private.
 - Cancellation token hashes must never be exposed through public queries.
@@ -328,6 +347,7 @@ Consider using a restricted public database view or dedicated RPC functions for 
 The system must automatically create a new booking for every upcoming match.
 
 Requirements:
+
 - One booking per match.
 - Registration opens at the configured time before the match.
 - Registration closes at the configured time before the match.
@@ -357,37 +377,37 @@ Suggested structure:
 
 src/
 ├── app/
-│   ├── router/
-│   └── providers/
+│ ├── router/
+│ └── providers/
 │
 ├── components/
-│   ├── ui/
-│   └── shared/
+│ ├── ui/
+│ └── shared/
 │
 ├── features/
-│   ├── booking/
-│   │   ├── components/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   └── types/
-│   │
-│   ├── players/
-│   │   ├── components/
-│   │   ├── services/
-│   │   └── types/
-│   │
-│   └── admin/
-│       ├── components/
-│       ├── pages/
-│       ├── hooks/
-│       └── services/
+│ ├── booking/
+│ │ ├── components/
+│ │ ├── hooks/
+│ │ ├── services/
+│ │ └── types/
+│ │
+│ ├── players/
+│ │ ├── components/
+│ │ ├── services/
+│ │ └── types/
+│ │
+│ └── admin/
+│ ├── components/
+│ ├── pages/
+│ ├── hooks/
+│ └── services/
 │
 ├── lib/
-│   └── supabase.ts
+│ └── supabase.ts
 │
 ├── pages/
-│   ├── BookingPage.tsx
-│   └── NotFoundPage.tsx
+│ ├── BookingPage.tsx
+│ └── NotFoundPage.tsx
 │
 ├── styles/
 │
@@ -399,6 +419,7 @@ src/
 You may adjust this structure based on actual requirements, but avoid unnecessary abstraction.
 
 Use:
+
 - Reusable components.
 - Strong TypeScript types.
 - Clear separation between UI and business logic.
@@ -414,6 +435,7 @@ Use:
 The application should have a modern football-inspired visual identity.
 
 Design direction:
+
 - Modern sports application.
 - Dark green and neutral color palette.
 - Clean and minimal interface.
@@ -436,6 +458,7 @@ Public booking page should include:
 10. Cancellation functionality.
 
 Admin dashboard should include:
+
 - Overview statistics.
 - Booking management.
 - Confirmed players table.
@@ -455,6 +478,7 @@ Prioritize usability over unnecessary animations or visual effects.
 Use Supabase Realtime to keep the public booking page synchronized.
 
 When a player:
+
 - Registers.
 - Cancels.
 - Gets promoted from the waiting list.
@@ -473,6 +497,7 @@ Ensure subscriptions are properly cleaned up when components unmount.
 Implement validation on both frontend and backend.
 
 Examples:
+
 - Full name is required.
 - Phone number is required.
 - Validate and normalize phone numbers consistently.
@@ -498,6 +523,7 @@ Do NOT implement the entire application in one huge operation.
 Follow these phases:
 
 ## Phase 1: Project Inspection and Architecture
+
 - Inspect the existing repository.
 - Review package.json, Vite configuration, TypeScript configuration, Tailwind setup, and existing files.
 - Verify the existing Supabase client configuration.
@@ -506,6 +532,7 @@ Follow these phases:
 - Present the proposed project structure and architecture.
 
 ## Phase 2: Database Design
+
 - Design the complete PostgreSQL schema.
 - Create version-controlled SQL migration files.
 - Implement tables, enums, foreign keys, constraints, and indexes.
@@ -514,6 +541,7 @@ Follow these phases:
 - Generate TypeScript database types if appropriate.
 
 ## Phase 3: Core Booking Logic
+
 - Implement registration.
 - Implement waiting-list management.
 - Implement cancellation.
@@ -522,24 +550,28 @@ Follow these phases:
 - Test edge cases.
 
 ## Phase 4: Authentication and Admin
+
 - Configure admin authentication.
 - Implement authorization.
 - Implement admin database operations.
 - Build protected admin routes.
 
 ## Phase 5: Public Frontend
+
 - Build the booking page.
 - Build registration and cancellation interfaces.
 - Implement realtime updates.
 - Handle all loading, success, and error states.
 
 ## Phase 6: Admin Frontend
+
 - Build dashboard.
 - Build player management.
 - Build booking management.
 - Build historical records.
 
 ## Phase 7: Automation and Testing
+
 - Implement weekly booking creation.
 - Test Cairo timezone behavior.
 - Test daylight saving transitions.
@@ -548,6 +580,7 @@ Follow these phases:
 - Test registration and cancellation edge cases.
 
 ## Phase 8: Deployment
+
 - Prepare production environment variables.
 - Deploy to Vercel.
 - Configure Supabase production settings.
@@ -585,6 +618,7 @@ Start with Phase 1 ONLY.
 Inspect my existing Kickoff repository and understand its current state.
 
 I have already:
+
 - Created a React + TypeScript project using Vite.
 - Installed Tailwind CSS v4.
 - Configured the Tailwind Vite plugin.
@@ -594,6 +628,7 @@ I have already:
 - Created `src/lib/supabase.ts` to initialize the Supabase client.
 
 Your first response should:
+
 1. Summarize the existing project setup.
 2. Identify any missing or incorrect configuration.
 3. Propose the final folder structure.
