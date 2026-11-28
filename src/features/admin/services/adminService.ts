@@ -9,6 +9,8 @@ type AdminBookingRow = {
 };
 
 export async function getAdminBookings(): Promise<AdminBooking[]> {
+  await ensureAuthenticatedSession();
+
   const { data, error } = await supabase.rpc("get_admin_bookings");
 
   if (error) {
@@ -24,6 +26,8 @@ export async function getAdminBookings(): Promise<AdminBooking[]> {
 }
 
 export async function getAdminStats(): Promise<BookingStats> {
+  await ensureAuthenticatedSession();
+
   const { data, error } = await supabase.rpc("get_admin_dashboard_stats");
 
   if (error) {
@@ -49,6 +53,8 @@ export type RegistrationScheduleRow = {
 };
 
 export async function getRegistrationSchedule(): Promise<RegistrationScheduleRow | null> {
+  await ensureAuthenticatedSession();
+
   const { data, error } = await supabase.rpc("get_registration_schedule");
 
   if (error) {
@@ -64,6 +70,8 @@ export async function setRegistrationSchedule(
   opensAt: string,
   closesAt: string,
 ): Promise<void> {
+  await ensureAuthenticatedSession();
+
   const { error } = await supabase.rpc("set_registration_schedule", {
     p_match_date: matchDate,
     p_opens_at: opensAt,
@@ -76,11 +84,33 @@ export async function setRegistrationSchedule(
 }
 
 export async function setRegistrationStatus(isOpen: boolean): Promise<void> {
+  await ensureAuthenticatedSession();
+
   const { error } = await supabase.rpc("set_registration_status", {
     p_is_open: isOpen,
   });
 
   if (error) {
     throw new Error(error.message);
+  }
+}
+
+async function ensureAuthenticatedSession(): Promise<void> {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (!data.session) {
+    throw new Error("Admin authentication required");
+  }
+
+  const expiresAt = data.session.expires_at;
+  if (expiresAt && expiresAt * 1000 <= Date.now()) {
+    const { error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError) {
+      throw new Error("Admin authentication required");
+    }
   }
 }

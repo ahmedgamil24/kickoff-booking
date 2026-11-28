@@ -567,14 +567,14 @@ language sql
 security definer
 set search_path = public
 as $$
-  select coalesce(
+  select coalesce(auth.uid() is not null and (
     exists (
       select 1
       from public.admin_users au
       where au.user_id = auth.uid()
-    ),
-    false
-  );
+    )
+    or coalesce((auth.jwt() -> 'app_metadata' ->> 'admin')::boolean, false)
+  ), false);
 $$;
 
 -- Allow the frontend to call the public schedule RPC and authenticated admins to call schedule updates.
