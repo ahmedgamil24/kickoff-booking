@@ -13,7 +13,7 @@ Do not treat this as a simple demo or tutorial project. It is a real application
 
 Kickoff is a football match booking management system designed to solve a recurring problem.
 
-We organize a football match every Friday with exactly 12 players (two teams, 6 players per team).
+We organize a football match with exactly 12 players (two teams, 6 players per team). Match dates and registration windows are configurable from the protected admin dashboard.
 
 Currently, managing attendance manually through WhatsApp is inconvenient:
 - Sometimes more than 12 people want to participate.
@@ -24,7 +24,7 @@ Currently, managing attendance manually through WhatsApp is inconvenient:
 
 Kickoff will automate this entire process.
 
-Players will access a public website, register for the upcoming Friday match using their name and phone number, and receive a registration status.
+Players will access a public website, register for the upcoming match using their name and phone number, and receive a registration status.
 
 The system must guarantee that no more than 12 players can have confirmed reservations at any given time.
 
@@ -36,9 +36,9 @@ The system must guarantee that no more than 12 players can have confirmed reserv
 
 The system operates on a recurring weekly schedule.
 
-- Match day: Every Friday.
-- Registration opens: Thursday at 12:00 AM (midnight).
-- Registration closes: Friday at 12:00 PM (noon).
+- Match day: Configurable.
+- Registration opens: Configurable.
+- Registration closes: Configurable.
 - Maximum confirmed players: 12.
 - Timezone: Africa/Cairo.
 
@@ -47,6 +47,26 @@ Important:
 - Do not assume the server timezone is Cairo.
 - Handle daylight saving time changes correctly.
 - Previous bookings must remain stored and accessible as historical records.
+
+## Configurable Match and Registration Schedule
+
+The admin dashboard may configure a match date and separate registration opening and closing times:
+
+- Match date: selected from a calendar control.
+- Registration opening date and time: stored in the Africa/Cairo timezone.
+- Registration closing date and time: stored in the Africa/Cairo timezone.
+- Manual registration state: open or closed.
+
+The frontend must not calculate or enforce the schedule independently. Supabase stores the active schedule and every registration RPC validates:
+
+- the schedule exists;
+- registration is manually open;
+- the current Cairo time is within the configured opening and closing window; and
+- the target booking row exists and is open.
+
+Admin-only RPC functions write the schedule to the database. Public users may only read approved schedule and booking summary fields.
+
+The active schedule is stored in `public.registration_schedule` as a single-row configuration. The chosen match date creates or updates a row in `public.bookings`.
 
 ## Registration Process
 
@@ -103,7 +123,7 @@ The player should be able to retrieve their cancellation link or token after suc
 
 ## Booking Closure
 
-Registration is allowed only between Thursday 00:00 and Friday 12:00 Cairo time.
+Registration is allowed only between the configured opening and closing times.
 
 After the closing time:
 - New registrations must be rejected.
@@ -209,7 +229,7 @@ Suggested columns:
 
 ## bookings
 
-Represents a weekly Friday match.
+Represents a configured match. The match date is selectable by admins and is not restricted to Friday.
 
 Suggested columns:
 - id: UUID, primary key.
@@ -305,12 +325,12 @@ Consider using a restricted public database view or dedicated RPC functions for 
 
 # 7. Weekly Automation
 
-The system must automatically create a new booking for every upcoming Friday.
+The system must automatically create a new booking for every upcoming match.
 
 Requirements:
-- One booking per Friday.
-- Registration opens Thursday at 00:00 Cairo time.
-- Registration closes Friday at 12:00 Cairo time.
+- One booking per match.
+- Registration opens at the configured time before the match.
+- Registration closes at the configured time before the match.
 - Previous bookings must remain untouched.
 - Do not create duplicate bookings.
 
@@ -405,7 +425,7 @@ Design direction:
 Public booking page should include:
 
 1. Application logo/name: Kickoff.
-2. Upcoming Friday match date.
+2. Upcoming match date.
 3. Registration status.
 4. Progress indicator (e.g. 8/12 players).
 5. Available slots.
