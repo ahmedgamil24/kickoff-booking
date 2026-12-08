@@ -54,7 +54,7 @@ body,
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: Inter, 'Segoe UI', sans-serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   background: #f8fafc;
 }
 
@@ -62,9 +62,62 @@ html.dark body {
   background: #020817;
 }
 
+/* Theme-matched scrollbars for the viewport and nested scroll areas. */
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #10b981 #ecfdf5;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #10b981 #ecfdf5;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #ecfdf5;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #10b981;
+  border: 2px solid #ecfdf5;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #059669;
+}
+
+html.dark {
+  scrollbar-color: #34d399 #020817;
+}
+
+html.dark * {
+  scrollbar-color: #34d399 #020817;
+}
+
+html.dark *::-webkit-scrollbar-track {
+  background: #020817;
+}
+
+html.dark *::-webkit-scrollbar-thumb {
+  background: #34d399;
+  border-color: #020817;
+}
+
+html.dark *::-webkit-scrollbar-thumb:hover {
+  background: #6ee7b7;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: "Geist Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
