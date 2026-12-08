@@ -131,8 +131,8 @@ export function BookingPage() {
         </p>
       </header>
 
-      <section className="grid max-h-44 gap-6 md:grid-cols-3">
-        <div className="max-h-46 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-6">
+        <div className="max-h-44 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {t("booking.confirmed")}
           </p>
@@ -140,7 +140,7 @@ export function BookingPage() {
             {confirmedPlayers} / {booking?.maxPlayers ?? MAX_CONFIRMED_PLAYERS}
           </p>
           {booking?.confirmedPlayers.length ? (
-            <ul className="mt-4 max-h-17 space-y-2 overflow-y-auto overscroll-contain border-t border-slate-100 pt-3 pr-2 text-sm scrollbar-thin dark:border-slate-800">
+            <ul className="mt-4 max-h-17 space-y-2 overflow-y-auto overscroll-y-auto border-t border-slate-100 pt-3 pr-2 text-sm scrollbar-thin dark:border-slate-800">
               {booking.confirmedPlayers.map((player, index) => (
                 <li
                   key={`${player.name}-${index}`}
@@ -157,7 +157,7 @@ export function BookingPage() {
             </ul>
           ) : null}
         </div>
-        <div className="max-h-46 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        <div className="max-h-44 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {t("booking.availableSpots")}
           </p>
@@ -165,7 +165,7 @@ export function BookingPage() {
             {availableSpots}
           </p>
         </div>
-        <div className="max-h-46 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        <div className="max-h-44 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:col-span-2 md:col-span-1">
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {t("booking.waitingList")}
           </p>
@@ -173,7 +173,7 @@ export function BookingPage() {
             {waitingPlayers}
           </p>
           {booking?.waitingPlayers.length ? (
-            <ol className="mt-4 max-h-17 space-y-2 overflow-y-auto overscroll-contain border-t border-slate-100 pt-3 pr-2 text-sm scrollbar-thin dark:border-slate-800">
+            <ol className="mt-4 max-h-17 space-y-2 overflow-y-auto overscroll-y-auto border-t border-slate-100 pt-3 pr-2 text-sm scrollbar-thin dark:border-slate-800">
               {booking.waitingPlayers.map((player, index) => (
                 <li
                   key={`${player.name}-${index}`}

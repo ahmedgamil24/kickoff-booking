@@ -65,7 +65,11 @@ export function AppHeader() {
       ].join(" ")}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
+        <a
+          href="/"
+          className="flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+          aria-label={t("header.title")}
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500 text-base font-bold text-white shadow-sm shadow-emerald-500/30">
             K
           </div>
@@ -78,7 +82,7 @@ export function AppHeader() {
               {t("header.title")}
             </h1>
           </div>
-        </div>
+        </a>
 
         <div className="flex items-center gap-2">
           <a
