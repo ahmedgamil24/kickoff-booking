@@ -30,4 +30,6 @@ export type PublicBookingResult = {
   opens_at?: string | null;
   closes_at?: string | null;
   is_registration_open?: boolean;
+  confirmed_players?: Array<{ name: string; phone: string }>;
+  waiting_players?: Array<{ name: string; phone: string }>;
 };

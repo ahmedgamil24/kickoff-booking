@@ -28,7 +28,20 @@ const defaultSummary: BookingSummary = {
   opensAt: null,
   closesAt: null,
   isRegistrationOpen: false,
+  confirmedPlayers: [],
+  waitingPlayers: [],
 };
+
+function toPublicPlayers(
+  players: Array<{ name?: string; phone?: string }> | null | undefined,
+): BookingSummary["confirmedPlayers"] {
+  return (players ?? [])
+    .filter((player) => typeof player.name === "string" && player.name.trim())
+    .map((player) => ({
+      name: player.name?.trim() ?? "",
+      phone: player.phone?.trim() ?? "",
+    }));
+}
 
 function toBookingSummary(
   row: Partial<PublicBookingResult> | BookingRow | null | undefined,
@@ -52,6 +65,8 @@ function toBookingSummary(
     opensAt: normalizedRow?.opens_at ?? null,
     closesAt: normalizedRow?.closes_at ?? null,
     isRegistrationOpen: normalizedRow?.is_registration_open === true,
+    confirmedPlayers: toPublicPlayers(normalizedRow?.confirmed_players),
+    waitingPlayers: toPublicPlayers(normalizedRow?.waiting_players),
   };
 }
 

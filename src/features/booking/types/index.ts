@@ -17,6 +17,8 @@ export type BookingSummary = {
   opensAt: string | null;
   closesAt: string | null;
   isRegistrationOpen: boolean;
+  confirmedPlayers: PublicPlayer[];
+  waitingPlayers: PublicPlayer[];
 };
 
 export type BookingRegistration = {
@@ -26,4 +28,9 @@ export type BookingRegistration = {
   status: RegistrationStatus;
   createdAt: string;
   cancelledAt: string | null;
+};
+
+export type PublicPlayer = {
+  name: string;
+  phone: string;
 };

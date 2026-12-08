@@ -53,5 +53,7 @@ export function createBookingSummary(
     closesAt: null,
     isRegistrationOpen: false,
     ...overrides,
+    confirmedPlayers: overrides.confirmedPlayers ?? [],
+    waitingPlayers: overrides.waitingPlayers ?? [],
   };
 }

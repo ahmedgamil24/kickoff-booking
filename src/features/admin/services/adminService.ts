@@ -1,9 +1,5 @@
 import { supabase } from "../../../lib/supabase";
-import type {
-  AdminBooking,
-  AdminBookingDetails,
-  BookingStats,
-} from "../types";
+import type { AdminBooking, AdminBookingDetails, BookingStats } from "../types";
 
 type AdminBookingRow = {
   id: string;
@@ -115,9 +111,7 @@ export async function updateAdminBooking(
   }
 }
 
-export async function softDeleteAdminBooking(
-  bookingId: string,
-): Promise<void> {
+export async function softDeleteAdminBooking(bookingId: string): Promise<void> {
   await ensureAuthenticatedSession();
 
   const { error } = await supabase.rpc("soft_delete_admin_booking", {
