@@ -1,11 +1,19 @@
 import { supabase } from "../../../lib/supabase";
-import type { AdminBooking, BookingStats } from "../types";
+import type {
+  AdminBooking,
+  AdminBookingDetails,
+  BookingStats,
+} from "../types";
 
 type AdminBookingRow = {
   id: string;
   match_date: string;
   status: string;
   max_players: number;
+  opens_at: string;
+  closes_at: string;
+  confirmed_count: number;
+  waiting_count: number;
 };
 
 export async function getAdminBookings(): Promise<AdminBooking[]> {
@@ -22,6 +30,10 @@ export async function getAdminBookings(): Promise<AdminBooking[]> {
     matchDate: row.match_date,
     status: row.status,
     maxPlayers: row.max_players,
+    opensAt: row.opens_at,
+    closesAt: row.closes_at,
+    confirmedCount: Number(row.confirmed_count ?? 0),
+    waitingCount: Number(row.waiting_count ?? 0),
   }));
 }
 
@@ -44,12 +56,86 @@ export async function getAdminStats(): Promise<BookingStats> {
   };
 }
 
+export async function getAdminBookingDetails(
+  bookingId: string,
+): Promise<AdminBookingDetails> {
+  await ensureAuthenticatedSession();
+
+  const { data, error } = await supabase.rpc("get_admin_booking_details", {
+    p_booking_id: bookingId,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const payload = Array.isArray(data) ? data[0] : data;
+  if (!payload) {
+    throw new Error("Booking not found");
+  }
+
+  return {
+    id: payload.id,
+    matchDate: payload.match_date,
+    status: payload.status,
+    maxPlayers: Number(payload.max_players),
+    opensAt: payload.opens_at,
+    closesAt: payload.closes_at,
+    confirmedPlayers: payload.confirmed_players ?? [],
+    waitingPlayers: payload.waiting_players ?? [],
+    cancelledPlayers: payload.cancelled_players ?? [],
+  };
+}
+
+export type UpdateAdminBookingInput = {
+  matchDate: string;
+  opensAt: string;
+  closesAt: string;
+  maxPlayers: number;
+  status: "scheduled" | "open" | "closed" | "completed" | "cancelled";
+};
+
+export async function updateAdminBooking(
+  bookingId: string,
+  input: UpdateAdminBookingInput,
+): Promise<void> {
+  await ensureAuthenticatedSession();
+
+  const { error } = await supabase.rpc("update_admin_booking", {
+    p_booking_id: bookingId,
+    p_match_date: input.matchDate,
+    p_opens_at: input.opensAt,
+    p_closes_at: input.closesAt,
+    p_max_players: input.maxPlayers,
+    p_status: input.status,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+export async function softDeleteAdminBooking(
+  bookingId: string,
+): Promise<void> {
+  await ensureAuthenticatedSession();
+
+  const { error } = await supabase.rpc("soft_delete_admin_booking", {
+    p_booking_id: bookingId,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
 export type RegistrationScheduleRow = {
   match_date: string;
   opens_at: string;
   closes_at: string;
   is_registration_open: boolean;
   booking_status: string;
+  max_players: number;
 };
 
 export async function getRegistrationSchedule(): Promise<RegistrationScheduleRow | null> {
@@ -69,6 +155,7 @@ export async function setRegistrationSchedule(
   matchDate: string,
   opensAt: string,
   closesAt: string,
+  maxPlayers: number,
 ): Promise<void> {
   await ensureAuthenticatedSession();
 
@@ -76,6 +163,7 @@ export async function setRegistrationSchedule(
     p_match_date: matchDate,
     p_opens_at: opensAt,
     p_closes_at: closesAt,
+    p_max_players: maxPlayers,
   });
 
   if (error) {

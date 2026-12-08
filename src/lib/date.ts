@@ -13,3 +13,15 @@ export function formatMatchDate(date: string | Date) {
     day: 'numeric',
   }).format(value);
 }
+
+export function formatCairoDateTime(date: string | Date) {
+  const value = typeof date === 'string' ? new Date(date) : date;
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: APP_TIMEZONE,
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(value);
+}
