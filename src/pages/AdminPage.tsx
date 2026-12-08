@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import {
   getAdminBookings,
   getAdminBookingDetails,
@@ -29,8 +30,17 @@ import { toast } from "sonner";
 import { getLocalizedToastError } from "../utils/toastMessages";
 import { validateAdminCredentials } from "../utils/validation";
 import { Dialog } from "@base-ui/react/dialog";
-import { Eye, Pencil, Trash2, X } from "lucide-react";
+import { ArrowLeft, Eye, Pencil, Trash2, X } from "lucide-react";
 import { formatCairoDateTime } from "../lib/date";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table";
 
 const defaultStats: BookingStats = {
   totalBookings: 0,
@@ -418,78 +428,88 @@ export function AdminPage() {
   if (!session) {
     return (
       <main className="mx-auto flex min-h-screen max-w-xl items-center justify-center p-6">
-        <div className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/70 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/30">
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("admin.signInTitle")}
-          </h1>
-          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            {t("admin.signInSubtitle")}
-          </p>
+        <div className="w-full">
+          <div className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/70 dark:border-slate-700 dark:bg-slate-900 dark:shadow-slate-950/30">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+              {t("admin.signInTitle")}
+            </h1>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              {t("admin.signInSubtitle")}
+            </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label
-                htmlFor="admin-email"
-                className="mb-2 block text-sm text-slate-600 dark:text-slate-300"
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="mb-2 block text-sm text-slate-600 dark:text-slate-300"
+                >
+                  {t("admin.email")}
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder={t("admin.emailPlaceholder")}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
+                  required
+                  onBlur={() => setAdminEmailTouched(true)}
+                  aria-invalid={
+                    adminEmailTouched && Boolean(adminCredentialErrors.email)
+                  }
+                />
+                <p className="mt-1 min-h-5 text-xs text-red-600 dark:text-red-400">
+                  {adminEmailTouched && adminCredentialErrors.email
+                    ? t(adminCredentialErrors.email)
+                    : ""}
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="mb-2 block text-sm text-slate-600 dark:text-slate-300"
+                >
+                  {t("admin.password")}
+                </label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder={t("admin.passwordPlaceholder")}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
+                  required
+                  onBlur={() => setAdminPasswordTouched(true)}
+                  aria-invalid={
+                    adminPasswordTouched &&
+                    Boolean(adminCredentialErrors.password)
+                  }
+                />
+                <p className="mt-1 min-h-5 text-xs text-red-600 dark:text-red-400">
+                  {adminPasswordTouched && adminCredentialErrors.password
+                    ? t(adminCredentialErrors.password)
+                    : ""}
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full cursor-pointer rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
               >
-                {t("admin.email")}
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder={t("admin.emailPlaceholder")}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
-                required
-                onBlur={() => setAdminEmailTouched(true)}
-                aria-invalid={
-                  adminEmailTouched && Boolean(adminCredentialErrors.email)
-                }
-              />
-              <p className="mt-1 min-h-5 text-xs text-red-600 dark:text-red-400">
-                {adminEmailTouched && adminCredentialErrors.email
-                  ? t(adminCredentialErrors.email)
-                  : ""}
-              </p>
-            </div>
+                {submitting ? t("admin.signingIn") : t("admin.signIn")}
+              </button>
+            </form>
+          </div>
 
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="mb-2 block text-sm text-slate-600 dark:text-slate-300"
-              >
-                {t("admin.password")}
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder={t("admin.passwordPlaceholder")}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 dark:border-slate-600 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
-                required
-                onBlur={() => setAdminPasswordTouched(true)}
-                aria-invalid={
-                  adminPasswordTouched &&
-                  Boolean(adminCredentialErrors.password)
-                }
-              />
-              <p className="mt-1 min-h-5 text-xs text-red-600 dark:text-red-400">
-                {adminPasswordTouched && adminCredentialErrors.password
-                  ? t(adminCredentialErrors.password)
-                  : ""}
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full cursor-pointer rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400"
-            >
-              {submitting ? t("admin.signingIn") : t("admin.signIn")}
-            </button>
-          </form>
+          <Link
+            to="/"
+            className="mx-auto mt-4 flex w-fit items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700 dark:text-slate-300 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+          >
+            <ArrowLeft className="size-4" />
+            {t("admin.backToHome")}
+          </Link>
         </div>
       </main>
     );
@@ -547,7 +567,7 @@ export function AdminPage() {
         </div>
       </section>
 
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+      <section className="mt-8">
         <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
           {t("admin.bookingsTitle")}
         </h2>
@@ -557,27 +577,37 @@ export function AdminPage() {
             {t("admin.noBookings")}
           </p>
         ) : (
-          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700 dark:divide-slate-700 dark:text-slate-300">
-              <thead className="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                <tr>
-                  <th className="px-4 py-3">{t("admin.matchDate")}</th>
-                  <th className="px-4 py-3">{t("admin.status")}</th>
-                  <th className="px-4 py-3">{t("admin.confirmedPlayers")}</th>
-                  <th className="px-4 py-3">{t("admin.waitingList")}</th>
-                  <th className="px-4 py-3">{t("admin.maxPlayers")}</th>
-                  <th className="px-4 py-3 text-right">{t("admin.actions")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+          <TableContainer className="mt-4">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[18%]">
+                    {t("admin.matchDate")}
+                  </TableHead>
+                  <TableHead className="w-[14%]">{t("admin.status")}</TableHead>
+                  <TableHead className="w-[18%]">
+                    {t("admin.confirmedPlayers")}
+                  </TableHead>
+                  <TableHead className="w-[16%]">
+                    {t("admin.waitingList")}
+                  </TableHead>
+                  <TableHead className="w-[14%]">
+                    {t("admin.maxPlayers")}
+                  </TableHead>
+                  <TableHead className="w-[20%] text-right">
+                    {t("admin.actions")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {bookings.map((booking) => (
-                  <tr key={booking.id}>
-                    <td className="px-4 py-3">{booking.matchDate}</td>
-                    <td className="px-4 py-3">{booking.status}</td>
-                    <td className="px-4 py-3">{booking.confirmedCount}</td>
-                    <td className="px-4 py-3">{booking.waitingCount}</td>
-                    <td className="px-4 py-3">{booking.maxPlayers}</td>
-                    <td className="px-4 py-3">
+                  <TableRow key={booking.id}>
+                    <TableCell>{booking.matchDate}</TableCell>
+                    <TableCell>{booking.status}</TableCell>
+                    <TableCell>{booking.confirmedCount}</TableCell>
+                    <TableCell>{booking.waitingCount}</TableCell>
+                    <TableCell>{booking.maxPlayers}</TableCell>
+                    <TableCell>
                       <div className="flex justify-end gap-1">
                         <button
                           type="button"
@@ -607,12 +637,12 @@ export function AdminPage() {
                           <Trash2 className="size-4" />
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </TableContainer>
         )}
       </section>
 
